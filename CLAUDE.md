@@ -1,0 +1,98 @@
+# Thai on-screen keyboard for Steam Gaming mode (Decky plugin)
+
+## Rules
+- Reply to the user in Thai; write code, comments and docs in English.
+- Small steps; show a plan before editing files.
+- Our own code only: never copy or redistribute Valve code.
+
+## Goal
+Add "Thai (Kedmanee)" as a normal entry in Steam's
+Settings > Keyboard > "Select Active Keyboard Layouts" menu (next to English QWERTY,
+Dvorak, Colemak, US International, Bulgarian...). Turning it on should add Thai to the
+on-screen keyboard's layout switcher, like any built-in layout.
+Non-commercial; distributed as a Decky Loader plugin.
+
+## Why a plugin
+The Steam client is closed source, so forking SteamOS does not help. Decky injects
+React/TS into Steam's CEF UI (Python backend, JSON-RPC over WebSocket), so it can
+patch UI components and data.
+
+## Device
+- Handheld with an Xbox button (ROG Ally-style) running Steam Gaming mode.
+- OS: SteamOS (confirmed by user 2026-12-20). Decky not installed yet.
+- Dev machine: Mac (Node + pnpm). Test on the handheld over SSH + Chromium CEF debugger.
+
+## Key references (from web research, Dec 2026; re-check when used)
+- Template: github.com/SteamDeckHomebrew/decky-plugin-template
+- UI lib: @decky/ui (afterPatch, wrapReactType, wrapReactClass)
+- Route patching guide: wiki.deckbrew.xyz/plugin-dev/route-patching
+- CEF remote debugger: http://DEVICE_IP:8081 from a Chromium browser (trusted network only).
+  Needs Developer Mode + "CEF Remote Debugging" enabled.
+- Plugin store requires a license header + template license.
+
+## Plan
+0. Device setup (the user does this; Claude gives steps, never downloads or runs installers):
+   confirm OS (SteamOS or Bazzite), install Decky Loader, enable Developer Mode +
+   CEF Remote Debugging, note the device IP. Status: Decky NOT installed yet.
+1. Inspect (no code): in the CEF debugger find
+   - where the layout list in that menu comes from (data array? IDs?),
+   - where each layout's key definitions live (use Bulgarian as a non-Latin reference),
+   - how the enabled set is saved (Steam setting with layout IDs?),
+   - how a key press reaches the focused input (UI layer only, or via the Steam client).
+   Report findings before writing code.
+2. Layout spec: `src/layouts/thai-kedmanee.json` (draft done; fit it to the real key grid).
+3. Scaffold the plugin from the template.
+4. Patch: inject the menu entry and register the layout definition.
+5. Persistence: if Steam drops unknown layout IDs, the plugin stores its own enabled
+   flag and re-injects at startup.
+6. Fallback UX: toggle in the plugin's Quick Access panel.
+7. Fallback project: feature request to Valve if keys cannot reach the input.
+
+## Risks
+- The menu or the layout data may not be patchable.
+- Typed Thai may not reach the input field (input may not be handled only in the UI).
+- Steam updates may break the patch.
+- Thai combining marks (e.g. ิ ี ่ ้ ั) must render on key caps and compose correctly.
+
+## Verification
+- Thai shows in the menu, can be turned on, and survives a Steam restart and a reboot.
+- Type "ที่นี่" and "กั้น" in Steam search, chat, the web browser and one game; check the characters.
+- Turning it off or uninstalling the plugin leaves Steam unchanged.
+
+## Findings (inspection 2026-12-20, device <DEVICE_IP>, Decky installed)
+Steam UI no longer exposes `webpackChunksteamui`; it loads ES modules. Decky maps them in
+`window.DFLModules.moduleScopes` (Map: module file -> exported vars). Minified names below
+change with every Steam build: find things by shape, never by name.
+
+- **Layout registry**: an array of
+  `{ name, layout, locToken, rgLayout, rgKeycodes? }` (34 entries), in the big
+  `chunk~5ad53110ba.js`. It IS reachable at runtime through Decky's module scopes
+  (found by `Array.isArray(v) && v[0]?.name === 'qwerty' && v[0]?.locToken`).
+  - `layout` is a numeric enum: 0-34 used (21 and 23 are unused). Pick a high, unused
+    number for Thai (e.g. 1000) to avoid clashing with future Valve layouts.
+  - `locToken` like `#KeyboardLayout_Bulgarian`; Thai needs its own token or a plain label.
+  - The menu lists the array filtered by `entry => hasIBus || !needsIBus(entry.layout)`
+    (CJK layouts need IBus; Thai does not).
+- **Layout format**: `rgLayout` is `e => [row, row, row, row, bottomRow(e)]`. A row holds
+  special-key constants (Backspace, Tab, Caps, Enter, Shift) plus keys written as
+  - `'ж'` (single char),
+  - `['1', '!']` (normal, shift),
+  - `{ key, label, type, extended_keys }` (custom label / long-press extras).
+  Our `src/layouts/thai-kedmanee.json` maps onto this almost 1:1. Reuse Steam's own
+  special-key constants and bottom row by reading them from an existing entry at runtime
+  (e.g. copy the Bulgarian rows' first/last items), so we do not copy Valve code.
+- **Settings**: `GetKeyboardLayoutSettings()` returns `{ currentLayout, selectedLayouts[] }`.
+  `SetKeyboardLayout(n)` and `SetValidKeyboardLayouts([...])` save them as a JS object in
+  Steam's machine storage (`StoreObject`), not as a C++ enum check that we saw.
+  Unknown numbers may survive a restart; still to be tested.
+- **Typing**: each key press calls `SteamClient.Input.ControllerKeyboardSendText(text)`
+  (Backspace/Enter/arrows are mapped to control chars first). Text is a plain string, so
+  Thai characters should pass through.
+  - TESTED 2026-12-20: sending "ก", " ", then "ก","ั","้","น" one call each into the Steam
+    search field showed "ก กั้น" correctly (marks composed). Steam UI: works.
+    Games: not tested yet.
+- **On-screen QWERTY grid (seen on device)**: row 1 = 13 keys + Backspace; row 2 = Tab +
+  13 keys (q..\); row 3 = Caps + 11 keys + Enter/Search; row 4 = Shift + 10 keys + Shift;
+  bottom = emoji, space, arrows, Paste, layout switch. Same key counts as
+  `src/layouts/thai-kedmanee.json` (13/13/11/10), so Kedmanee fits without moving keys.
+- Layout switcher cycles through `selectedLayouts` (or all, if empty) via `SetKeyboardLayout`.
