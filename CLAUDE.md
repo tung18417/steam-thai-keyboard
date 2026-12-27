@@ -121,6 +121,14 @@ change with every Steam build: find things by shape, never by name.
   - TESTED 2026-12-27 in memory on the device: Thai Shift and Caps by touch and controller, L2,
     and unchanged English Shift and Caps all passed.
 
+- **Security: CEF debugger port (seen on the test device, 2026-12-27)**: Steam's CEF Remote Debugging
+  exposes port 8081 to the local network without a password.
+  - Turning it off in Steam also made Decky disappear; turning it on again brought back Decky, the
+    plugin and the Thai setting.
+  - Decky's own "Allow Remote CEF Debugging" switch was off, but port 8081 still answered from
+    another computer. Decky itself uses port 8080, which did not answer from the network.
+  - The plugin neither opens a port nor needs 8081.
+
 ## Status (2026-12-27)
 - Work happens on `dev`; `main` holds what is released. 0.0.2 is the first release version.
 - Distributed through GitHub Releases, not the Decky store (see D22 in `docs/DECISIONS.md`).

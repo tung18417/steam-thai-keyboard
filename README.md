@@ -53,6 +53,16 @@ Other layouts keep Steam's own Shift and Caps.
   nothing in Steam.
 - Most of the code was written with AI (Claude) and tested on a real device by the author.
 
+## Security
+
+This is about Steam and Decky, not about this plugin's code: while **CEF Remote Debugging** is on in
+Steam's Developer settings, anyone on the same network may be able to control the Steam interface
+without a password.
+
+The plugin does not turn this setting on or use it directly. On the test device, however, Decky
+disappeared when it was turned off. If you need to keep it on, use only networks you trust, and turn
+it off before you join public Wi-Fi. Decky and Thai came back after it was turned on again.
+
 ## Build
 
 Requires Node.js and pnpm 9. For how the plugin works, see the

@@ -83,6 +83,8 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 
 ## Open questions
 - Do game text fields accept Thai? Not required (D20).
+- Can port 8081 (Steam's CEF Remote Debugging) be closed to the network while Decky keeps working?
+  Turning the setting off in Steam made Decky disappear on the test device. The READMEs warn about it.
 - Do long-press extras (`extended_keys`) help for rare Thai characters?
 
 ## Verification (definition of done)
