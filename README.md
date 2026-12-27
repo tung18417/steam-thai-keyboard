@@ -7,7 +7,7 @@ While Thai is in use, a second press of Shift turns it off again, and Caps locks
 characters. Other layouts keep Steam's own Shift and Caps.
 
 Status: early development. Version 0.0.2 was tested as an installed plugin on a SteamOS
-handheld. Typing Thai worked in Steam search, the store and Google Chrome (with 0.0.1). Games are not tested.
+handheld. Typing Thai worked in Steam search, Steam chat, the store and Google Chrome. Games are not tested.
 See `CLAUDE.md` for findings and the plan.
 
 ## Build

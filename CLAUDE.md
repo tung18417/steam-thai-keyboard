@@ -132,6 +132,7 @@ change with every Steam build: find things by shape, never by name.
   still untested.
 - Reset button and uninstalling (0.0.2): passed, checked by the user on the device. Steam's stored
   settings were not read through the debugger while the plugin was uninstalled.
-- Not tested: Steam client update, Steam chat, games.
+- Typing in Steam chat (0.0.2): passed.
+- Not tested: Steam client update, games.
 - Shift change (version 0.0.2, merged into `dev`): installed over 0.0.1 and passed on the device; it is
   applied again after a Steam restart, and the Thai setting was kept.
