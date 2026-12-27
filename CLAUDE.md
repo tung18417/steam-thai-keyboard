@@ -130,6 +130,8 @@ change with every Steam build: find things by shape, never by name.
 - SteamOS update 3.9.8 -> 3.9.10: passed. Plugin, layout entry and setting were all kept. The Steam
   client build stayed the same (1797911173), so a client update with the plugin installed is
   still untested.
-- Not tested: Steam client update, Steam chat, games, the Reset button on the device, uninstalling.
-- Shift change on `shift_fix` (version 0.0.2): installed over 0.0.1 and passed on the device; it is
-  applied again after a Steam restart, and the Thai setting was kept. Next: merge into `dev`.
+- Reset button and uninstalling (0.0.2): passed, checked by the user on the device. Steam's stored
+  settings were not read through the debugger while the plugin was uninstalled.
+- Not tested: Steam client update, Steam chat, games.
+- Shift change (version 0.0.2, merged into `dev`): installed over 0.0.1 and passed on the device; it is
+  applied again after a Steam restart, and the Thai setting was kept.

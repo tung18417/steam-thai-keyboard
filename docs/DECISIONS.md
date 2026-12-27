@@ -70,15 +70,15 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 - Done on the device with the installed plugin (0.0.1): menu entry, typing in Steam search, the
   store web page and Google Chrome, dotted-circle key caps, Steam restart, and a SteamOS update
   (3.9.8 -> 3.9.10; the Steam client build did not change).
-- Not tested: a Steam client update with the plugin installed, Steam chat, games, the Reset
-  button on the device, uninstalling.
-- On `shift_fix` (0.0.2): the Thai Shift rules (D21). Installed over 0.0.1 and
+- Not tested: a Steam client update with the plugin installed, Steam chat, games.
+- Reset button and uninstalling (0.0.2): passed, checked by the user on the device. Steam's stored
+  settings were not read through the debugger while the plugin was uninstalled.
+- Merged into `dev` (0.0.2): the Thai Shift rules (D21). Installed over 0.0.1 and
   passed on the device; applied again after a Steam restart.
 
 ## Next steps
-1. Merge `shift_fix` into `dev`.
-2. Test Steam chat, the Reset button and uninstalling.
-3. Check the plugin again when the Steam client version changes.
+1. Test Steam chat.
+2. Check the plugin again when the Steam client version changes.
 
 ## Open questions
 - Do game text fields accept Thai? Not required (D20).
