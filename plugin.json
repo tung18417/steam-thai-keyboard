@@ -1,9 +1,7 @@
 {
   "name": "Thai Keyboard",
   "author": "steam-thai-keyboard contributors",
-  "flags": [
-    "debug"
-  ],
+  "flags": [],
   "api_version": 1,
   "publish": {
     "tags": [
