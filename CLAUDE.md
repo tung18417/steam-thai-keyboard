@@ -122,7 +122,8 @@ change with every Steam build: find things by shape, never by name.
     and unchanged English Shift and Caps all passed.
 
 ## Status (2026-12-27)
-- Work happens on `dev`; `main` only has the scaffold and docs.
+- Work happens on `dev`; `main` holds what is released. 0.0.2 is the first release version.
+- Distributed through GitHub Releases, not the Decky store (see D22 in `docs/DECISIONS.md`).
 - Plugin code written (`src/steamKeyboard.ts`, `src/index.tsx`); it builds, and its logic passed a
   dry run on a copy of the device's real layout list.
 - Installed on the device through Decky (0.0.1). Passed: menu entry, typing in Steam search, the

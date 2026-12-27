@@ -35,10 +35,11 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 | D15 | Safety: the user installs Decky, enters tokens/passwords, and approves live tests on the device. Claude does not. | Security rules; device is the user's. | — |
 | D16 | On unload, remove only the list entry and keep the user's choice in Steam's settings. A **Reset** button clears it before uninstalling. | Decky unloads the plugin on every update; clearing then would turn Thai off each time. | Clearing the setting on every unload. |
 | D17 | Show lone vowels and tone marks on a dotted circle (`◌ั`) on key caps only. | They were small and hard to read on the device. | Bare marks. |
-| D18 | Work on the `dev` branch; `main` gets nothing new for now. | User's choice. | Working on `main`. |
+| D18 | Work on the `dev` branch; merge into `main` only for a release. | User's choice. | Working on `main`. |
 | D19 | Keep Steam's Shift cycle (off, one-shot, locked) for now; a Thai-only two-press Shift comes later on `shift_fix`. | It needs a patch of the keyboard component, which is more fragile than adding data. | Fixing it together with the main feature. |
 | D20 | Typing in a game is **not** a pass criterion; typing in an app outside Steam is (Google Chrome: passed). | People who chat in games usually have a real keyboard, and most games on the test device probably have no text field. Limit: games are untested, so no promise that every game accepts Thai. | Testing with Left 4 Dead 2 chat or console. |
 | D21 | Thai-only Shift rules (replaces D19): Shift is off <-> one-shot, Caps locks the upper characters. Done by wrapping two methods of Steam's keyboard component; if they are not found, Steam's own Shift stays. | Three presses to get back to the first layer was confusing, and Caps did nothing for Thai. | Changing Shift for every layout; also wrapping the left-stick-click shortcut (bound per instance, more fragile). |
+| D22 | Distribute through **GitHub Releases** as a ZIP file, not the Decky plugin store. | The store does not accept AI-written code (checked 2026-12-27), and most of this code was written with AI. | Submitting to the store; rewriting the plugin by hand. |
 
 ## Environment
 - Device: ROG Ally-style handheld (Xbox button), **SteamOS**, Decky Loader installed,
