@@ -1,6 +1,6 @@
 {
   "name": "steam-thai-keyboard",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Adds a Thai (Kedmanee) layout to the Steam Gaming mode on-screen keyboard",
   "type": "module",
   "scripts": {

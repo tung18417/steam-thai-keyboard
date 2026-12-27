@@ -38,6 +38,7 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 | D18 | Work on the `dev` branch; `main` gets nothing new for now. | User's choice. | Working on `main`. |
 | D19 | Keep Steam's Shift cycle (off, one-shot, locked) for now; a Thai-only two-press Shift comes later on `shift_fix`. | It needs a patch of the keyboard component, which is more fragile than adding data. | Fixing it together with the main feature. |
 | D20 | Typing in a game is **not** a pass criterion; typing in an app outside Steam is (Google Chrome: passed). | People who chat in games usually have a real keyboard, and most games on the test device probably have no text field. Limit: games are untested, so no promise that every game accepts Thai. | Testing with Left 4 Dead 2 chat or console. |
+| D21 | Thai-only Shift rules (replaces D19): Shift is off <-> one-shot, Caps locks the upper characters. Done by wrapping two methods of Steam's keyboard component; if they are not found, Steam's own Shift stays. | Three presses to get back to the first layer was confusing, and Caps did nothing for Thai. | Changing Shift for every layout; also wrapping the left-stick-click shortcut (bound per instance, more fragile). |
 
 ## Environment
 - Device: ROG Ally-style handheld (Xbox button), **SteamOS**, Decky Loader installed,
@@ -71,10 +72,11 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
   (3.9.8 -> 3.9.10; the Steam client build did not change).
 - Not tested: a Steam client update with the plugin installed, Steam chat, games, the Reset
   button on the device, uninstalling.
-- Not done: the Shift change (`shift_fix`).
+- On `shift_fix` (0.0.2): the Thai Shift rules (D21). Installed over 0.0.1 and
+  passed on the device; applied again after a Steam restart.
 
 ## Next steps
-1. Branch `shift_fix` from `dev` for the Shift change.
+1. Merge `shift_fix` into `dev`.
 2. Test Steam chat, the Reset button and uninstalling.
 3. Check the plugin again when the Steam client version changes.
 

@@ -10,6 +10,7 @@ import {
   isThaiEnabled,
   removeThaiLayout,
 } from "./steamKeyboard";
+import { patchThaiShift } from "./thaiShift";
 
 const PROBLEMS: Record<Exclude<AddResult, "added">, string> = {
   "layouts-not-found": "Steam's keyboard layouts were not found. A Steam update may have moved them.",
@@ -58,7 +59,9 @@ function Content({ result }: { result: AddResult }) {
 
 export default definePlugin(() => {
   const result = addThaiLayout();
-  console.log(`[thai-keyboard] loaded: ${result}`);
+  // Optional: without it Thai still works, with Steam's own Shift.
+  const unpatchShift = result === "added" ? patchThaiShift() : undefined;
+  console.log(`[thai-keyboard] loaded: ${result}, Thai Shift: ${unpatchShift ? "on" : "off"}`);
 
   return {
     name: "Thai Keyboard",
@@ -66,6 +69,7 @@ export default definePlugin(() => {
     content: <Content result={result} />,
     icon: <FaKeyboard />,
     onDismount() {
+      unpatchShift?.();
       removeThaiLayout();
       console.log("[thai-keyboard] unloaded");
     },

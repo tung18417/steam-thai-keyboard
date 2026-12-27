@@ -39,7 +39,7 @@ const COMBINING_MARK = /^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]$/;
 const DOTTED_CIRCLE = "\u25CC";
 
 /** Searches the variables of every Steam UI module that Decky has mapped. */
-function findInSteam<T>(matches: (value: any) => boolean): T | undefined {
+export function findInSteam<T>(matches: (value: any) => boolean): T | undefined {
   // Not part of @decky/ui's typed API: its find helpers only see exports, and
   // the layout list is not exported.
   const scopes: Map<string, Record<string, unknown>> | undefined = (window as any).DFLModules

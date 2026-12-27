@@ -3,8 +3,11 @@
 Adds a Thai (Kedmanee) layout to the Steam Gaming mode on-screen keyboard, so it can be
 turned on in Settings > Keyboard > "Select Active Keyboard Layouts".
 
-Status: early development. The layout is implemented but not yet
-tested as an installed plugin.
+While Thai is in use, a second press of Shift turns it off again, and Caps locks the upper
+characters. Other layouts keep Steam's own Shift and Caps.
+
+Status: early development. Version 0.0.2 was tested as an installed plugin on a SteamOS
+handheld. Typing Thai worked in Steam search, the store and Google Chrome (with 0.0.1). Games are not tested.
 See `CLAUDE.md` for findings and the plan.
 
 ## Build

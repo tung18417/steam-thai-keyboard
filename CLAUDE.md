@@ -111,7 +111,15 @@ change with every Steam build: find things by shape, never by name.
   marks get a dotted circle on the cap while the typed text stays the bare mark.
 - **Shift is Steam's own cycle, in every layout**: off -> one-shot -> locked -> off. Holding L2 is
   a momentary Shift. Caps only upper-cases, so it does nothing for Thai.
-  A Thai-only change is planned later on a separate `shift_fix` branch.
+  `src/thaiShift.ts` changes this for Thai only: Shift is off <-> one-shot, Caps locks the upper
+  characters (it uses Shift's lock, so the Shift key lights up).
+  - State is `toggleStates` on the keyboard component: 0 off, 1 one-shot, 2 locked, +4 while touched.
+    `TypeKeyInternal` changes it for controller and mouse, `ToggleStatesUpdate` for touch. Both are
+    plain prototype methods, so they can be wrapped.
+  - The left-stick-click shortcut for Caps is in `OnGamepadButtonUp`, which is bound per instance.
+    It is not wrapped, so that shortcut still does nothing for Thai.
+  - TESTED 2026-12-27 in memory on the device: Thai Shift and Caps by touch and controller, L2,
+    and unchanged English Shift and Caps all passed.
 
 ## Status (2026-12-27)
 - Work happens on `dev`; `main` only has the scaffold and docs.
@@ -123,4 +131,5 @@ change with every Steam build: find things by shape, never by name.
   client build stayed the same (1797911173), so a client update with the plugin installed is
   still untested.
 - Not tested: Steam client update, Steam chat, games, the Reset button on the device, uninstalling.
-- Next: the Shift change on `shift_fix`.
+- Shift change on `shift_fix` (version 0.0.2): installed over 0.0.1 and passed on the device; it is
+  applied again after a Steam restart, and the Thai setting was kept. Next: merge into `dev`.
