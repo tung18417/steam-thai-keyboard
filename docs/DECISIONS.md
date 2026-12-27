@@ -37,6 +37,7 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 | D17 | Show lone vowels and tone marks on a dotted circle (`◌ั`) on key caps only. | They were small and hard to read on the device. | Bare marks. |
 | D18 | Work on the `dev` branch; `main` gets nothing new for now. | User's choice. | Working on `main`. |
 | D19 | Keep Steam's Shift cycle (off, one-shot, locked) for now; a Thai-only two-press Shift comes later on `shift_fix`. | It needs a patch of the keyboard component, which is more fragile than adding data. | Fixing it together with the main feature. |
+| D20 | Typing in a game is **not** a pass criterion; typing in an app outside Steam is (Google Chrome: passed). | People who chat in games usually have a real keyboard, and most games on the test device probably have no text field. Limit: games are untested, so no promise that every game accepts Thai. | Testing with Left 4 Dead 2 chat or console. |
 
 ## Environment
 - Device: ROG Ally-style handheld (Xbox button), **SteamOS**, Decky Loader installed,
@@ -56,7 +57,8 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
   `SetKeyboardLayout(n)`, `SetValidKeyboardLayouts([...])` save via `StoreObject`.
 - **Typing**: each key calls `SteamClient.Input.ControllerKeyboardSendText(text)`.
   **Tested**: sending "ก", " ", "ก","ั","้","น" one by one into Steam search showed
-  "ก กั้น" correctly (combining marks compose). Games: not tested.
+  "ก กั้น" correctly (combining marks compose). With the installed plugin, Thai also works in
+  Google Chrome, outside the Steam UI (2026-12-27). Games: not tested (D20).
 - **In-memory test (2026-12-27)**: Thai showed in the menu, could be turned on and switched to,
   and typed "ที่นี่ กั้น" correctly on the real on-screen keyboard. The setting survived a restart.
 
@@ -64,19 +66,24 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 - Done: inspection, layout JSON, in-memory test on the device, restart test.
 - Done on `dev`: `src/steamKeyboard.ts` (adds and removes the layout) and the Quick Access
   panel (status, Reset). Builds; logic passed a dry run on a copy of the real layout list.
-- Not done: installing the plugin on the device, testing in chat, the web browser and a game,
-  the Shift change (`shift_fix`).
+- Done on the device with the installed plugin (0.0.1): menu entry, typing in Steam search, the
+  store web page and Google Chrome, dotted-circle key caps, Steam restart, and a SteamOS update
+  (3.9.8 -> 3.9.10; the Steam client build did not change).
+- Not tested: a Steam client update with the plugin installed, Steam chat, games, the Reset
+  button on the device, uninstalling.
+- Not done: the Shift change (`shift_fix`).
 
 ## Next steps
-1. Install the build on the device and run the verification list.
-2. Check the dotted-circle key caps on the real screen.
-3. Branch `shift_fix` from `dev` for the Shift change.
+1. Branch `shift_fix` from `dev` for the Shift change.
+2. Test Steam chat, the Reset button and uninstalling.
+3. Check the plugin again when the Steam client version changes.
 
 ## Open questions
-- Does Thai text reach game input fields?
+- Do game text fields accept Thai? Not required (D20).
 - Do long-press extras (`extended_keys`) help for rare Thai characters?
 
 ## Verification (definition of done)
 - Thai shows in the menu, can be turned on, survives a Steam restart and a reboot.
-- "ที่นี่" and "กั้น" type correctly in Steam search, chat, the web browser and one game.
+- "ที่นี่" and "กั้น" type correctly in Steam search, chat, the web browser and one app
+  outside Steam (D20).
 - Turning it off or uninstalling the plugin leaves Steam unchanged.

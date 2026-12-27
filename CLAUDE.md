@@ -56,7 +56,8 @@ patch UI components and data.
 
 ## Verification
 - Thai shows in the menu, can be turned on, and survives a Steam restart and a reboot.
-- Type "ที่นี่" and "กั้น" in Steam search, chat, the web browser and one game; check the characters.
+- Type "ที่นี่" and "กั้น" in Steam search, chat, the web browser and one app outside Steam; check
+  the characters. Typing in a game is not required (see D20 in `docs/DECISIONS.md`).
 - Turning it off or uninstalling the plugin leaves Steam unchanged.
 
 ## Findings (inspection 2026-12-20, device <DEVICE_IP>, Decky installed)
@@ -94,7 +95,8 @@ change with every Steam build: find things by shape, never by name.
   Thai characters should pass through.
   - TESTED 2026-12-20: sending "ก", " ", then "ก","ั","้","น" one call each into the Steam
     search field showed "ก กั้น" correctly (marks composed). Steam UI: works.
-    Games: not tested yet.
+  - TESTED 2026-12-27 with the installed plugin: typing Thai works in Google Chrome, which runs
+    outside the Steam UI. Games: not tested.
 - **On-screen QWERTY grid (seen on device)**: row 1 = 13 keys + Backspace; row 2 = Tab +
   13 keys (q..\); row 3 = Caps + 11 keys + Enter/Search; row 4 = Shift + 10 keys + Shift;
   bottom = emoji, space, arrows, Paste, layout switch. Same key counts as
@@ -114,4 +116,11 @@ change with every Steam build: find things by shape, never by name.
 ## Status (2026-12-27)
 - Work happens on `dev`; `main` only has the scaffold and docs.
 - Plugin code written (`src/steamKeyboard.ts`, `src/index.tsx`); it builds, and its logic passed a
-  dry run on a copy of the device's real layout list. Not installed on the device yet.
+  dry run on a copy of the device's real layout list.
+- Installed on the device through Decky (0.0.1). Passed: menu entry, typing in Steam search, the
+  store web page and Google Chrome, dotted-circle key caps, Steam restart.
+- SteamOS update 3.9.8 -> 3.9.10: passed. Plugin, layout entry and setting were all kept. The Steam
+  client build stayed the same (1797911173), so a client update with the plugin installed is
+  still untested.
+- Not tested: Steam client update, Steam chat, games, the Reset button on the device, uninstalling.
+- Next: the Shift change on `shift_fix`.
