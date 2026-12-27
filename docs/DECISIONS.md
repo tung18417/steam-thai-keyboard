@@ -1,7 +1,7 @@
 # Decisions log: steam-thai-keyboard
 
 Self-contained summary of what was decided and why, so the project can be discussed
-in another chat without re-reading the code. Last updated: 2026-12-20.
+in another chat without re-reading the code. Last updated: 2026-12-27.
 
 ## Project in one paragraph
 A non-commercial Decky Loader plugin that adds "Thai (Kedmanee)" as a normal entry in
@@ -24,15 +24,19 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 | D4 | Layout data lives in `src/layouts/thai-kedmanee.json` as rows of `[qwertyKey, normal, shift]`. | Maps almost 1:1 onto Steam's row format; easy to review. | Hard-coding keys in TSX. |
 | D5 | **Find Steam internals by shape, never by minified name.** | Minified names (e.g. `rX`, `sX`) change with every Steam build. | Hard-coded export names. |
 | D6 | Reuse Steam's special keys and bottom row **at runtime** (read from an existing entry, e.g. Bulgarian). | Avoids copying Valve code into our repo. | Copying Valve's row definitions. |
-| D7 | Thai layout number: a **high unused value (e.g. 1000)**. | Valve uses 0-34; a high number avoids future clashes. | Reusing free slots 21 or 23. |
-| D8 | **Persistence fallback**: if Steam drops unknown layout numbers, the plugin stores its own enabled flag and re-injects at startup. | Settings are saved as a JS object (`StoreObject`); survival of unknown numbers is untested. | — |
-| D9 | **Fallback UX**: toggle in the plugin's Quick Access panel if the menu cannot be patched. | Keeps the project useful if D2 fails. | — |
+| D7 | Thai layout number: a **high unused value (e.g. 1000)**. | Valve uses 0-34; a high number avoids future clashes. | Slot 21: free, but possibly reserved by Valve for Thai. |
+| D8 | **Persistence**: rely on Steam's own settings; the plugin only re-adds the entry at startup. | Tested: layout 1000 survives a Steam restart. | Our own enabled flag (not needed). |
+| D9 | **Fallback UX**: toggle in the plugin's Quick Access panel if the menu cannot be patched. Not needed: the menu works. | Would have kept the project useful if D2 failed. | — |
 | D10 | **Fallback project**: feature request to Valve if typed keys cannot reach inputs. | Last resort. | — |
 | D11 | Scaffold from `SteamDeckHomebrew/decky-plugin-template`; drop `backend/`, `flake.nix`, `flake.lock`, `.envrc`. | Official template; unused parts removed. | Writing build setup from scratch. |
 | D12 | License **BSD-3-Clause** (template license kept, our copyright line added). Author: "steam-thai-keyboard contributors". | Plugin store requires the template license; no personal name in metadata. | — |
 | D13 | `tsconfig.json`: `resolveJsonModule` + `skipLibCheck`. | Import the layout JSON; avoid errors from library type files. | — |
 | D14 | Use `npx pnpm@9` on the Mac; no global installs. | pnpm was not installed. | — |
 | D15 | Safety: the user installs Decky, enters tokens/passwords, and approves live tests on the device. Claude does not. | Security rules; device is the user's. | — |
+| D16 | On unload, remove only the list entry and keep the user's choice in Steam's settings. A **Reset** button clears it before uninstalling. | Decky unloads the plugin on every update; clearing then would turn Thai off each time. | Clearing the setting on every unload. |
+| D17 | Show lone vowels and tone marks on a dotted circle (`◌ั`) on key caps only. | They were small and hard to read on the device. | Bare marks. |
+| D18 | Work on the `dev` branch; `main` gets nothing new for now. | User's choice. | Working on `main`. |
+| D19 | Keep Steam's Shift cycle (off, one-shot, locked) for now; a Thai-only two-press Shift comes later on `shift_fix`. | It needs a patch of the keyboard component, which is more fragile than adding data. | Fixing it together with the main feature. |
 
 ## Environment
 - Device: ROG Ally-style handheld (Xbox button), **SteamOS**, Decky Loader installed,
@@ -53,24 +57,22 @@ Repo: https://github.com/tung18417/steam-thai-keyboard (branch `main`).
 - **Typing**: each key calls `SteamClient.Input.ControllerKeyboardSendText(text)`.
   **Tested**: sending "ก", " ", "ก","ั","้","น" one by one into Steam search showed
   "ก กั้น" correctly (combining marks compose). Games: not tested.
+- **In-memory test (2026-12-27)**: Thai showed in the menu, could be turned on and switched to,
+  and typed "ที่นี่ กั้น" correctly on the real on-screen keyboard. The setting survived a restart.
 
 ## Status
-- Done: inspection, layout JSON (validated: 94 chars, no duplicates), plugin scaffold
-  with placeholder Quick Access panel, pushed to GitHub (commit `bb1d0eb`).
-  Thai code walkthrough PDF at `docs/code-walkthrough-th.pdf` (not committed).
-- Not done: injecting the menu entry, registering the layout, persistence, cleanup on
-  unload, installing the plugin on the device, testing in games.
+- Done: inspection, layout JSON, in-memory test on the device, restart test.
+- Done on `dev`: `src/steamKeyboard.ts` (adds and removes the layout) and the Quick Access
+  panel (status, Reset). Builds; logic passed a dry run on a copy of the real layout list.
+- Not done: installing the plugin on the device, testing in chat, the web browser and a game,
+  the Shift change (`shift_fix`).
 
 ## Next steps
-1. In-memory test via the debugger: push a Thai entry into the layout registry and see
-   whether it appears in the menu (lost on Steam restart; needs user's OK).
-2. Check whether an unknown layout number in `selectedLayouts` survives a restart.
-3. Implement in `src/index.tsx`: find registry by shape, build Thai rows from the JSON
-   plus Steam's own special keys, inject on load, remove in `onDismount`.
-4. Build, install on device, run the verification list.
+1. Install the build on the device and run the verification list.
+2. Check the dotted-circle key caps on the real screen.
+3. Branch `shift_fix` from `dev` for the Shift change.
 
 ## Open questions
-- Will the menu show a label without a valid `locToken`? (May need a plain label.)
 - Does Thai text reach game input fields?
 - Do long-press extras (`extended_keys`) help for rare Thai characters?
 

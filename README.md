@@ -3,7 +3,8 @@
 Adds a Thai (Kedmanee) layout to the Steam Gaming mode on-screen keyboard, so it can be
 turned on in Settings > Keyboard > "Select Active Keyboard Layouts".
 
-Status: early development. The plugin currently shows a placeholder panel only.
+Status: early development. The layout is implemented but not yet
+tested as an installed plugin.
 See `CLAUDE.md` for findings and the plan.
 
 ## Build

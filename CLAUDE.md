@@ -19,7 +19,7 @@ patch UI components and data.
 
 ## Device
 - Handheld with an Xbox button (ROG Ally-style) running Steam Gaming mode.
-- OS: SteamOS (confirmed by user 2026-12-20). Decky not installed yet.
+- OS: SteamOS (confirmed by user 2026-12-20). Decky Loader installed.
 - Dev machine: Mac (Node + pnpm). Test on the handheld over SSH + Chromium CEF debugger.
 
 ## Key references (from web research, Dec 2026; re-check when used)
@@ -33,7 +33,7 @@ patch UI components and data.
 ## Plan
 0. Device setup (the user does this; Claude gives steps, never downloads or runs installers):
    confirm OS (SteamOS or Bazzite), install Decky Loader, enable Developer Mode +
-   CEF Remote Debugging, note the device IP. Status: Decky NOT installed yet.
+   CEF Remote Debugging, note the device IP. Status: done.
 1. Inspect (no code): in the CEF debugger find
    - where the layout list in that menu comes from (data array? IDs?),
    - where each layout's key definitions live (use Bulgarian as a non-Latin reference),
@@ -68,9 +68,11 @@ change with every Steam build: find things by shape, never by name.
   `{ name, layout, locToken, rgLayout, rgKeycodes? }` (34 entries), in the big
   `chunk~5ad53110ba.js`. It IS reachable at runtime through Decky's module scopes
   (found by `Array.isArray(v) && v[0]?.name === 'qwerty' && v[0]?.locToken`).
-  - `layout` is a numeric enum: 0-34 used (21 and 23 are unused). Pick a high, unused
-    number for Thai (e.g. 1000) to avoid clashing with future Valve layouts.
-  - `locToken` like `#KeyboardLayout_Bulgarian`; Thai needs its own token or a plain label.
+  - `layout` is a numeric enum: 0-34 used (21 is unused; it sits between Swedish and Turkish and
+    Steam already has a `#KeyboardLayout_Thai` string, so Valve may have reserved it). We use
+    1000 for Thai to avoid clashing with future Valve layouts.
+  - `locToken` like `#KeyboardLayout_Bulgarian`; text that is not a token is
+    shown as it is, so Thai uses the plain label "Thai (Kedmanee)".
   - The menu lists the array filtered by `entry => hasIBus || !needsIBus(entry.layout)`
     (CJK layouts need IBus; Thai does not).
 - **Layout format**: `rgLayout` is `e => [row, row, row, row, bottomRow(e)]`. A row holds
@@ -84,7 +86,9 @@ change with every Steam build: find things by shape, never by name.
 - **Settings**: `GetKeyboardLayoutSettings()` returns `{ currentLayout, selectedLayouts[] }`.
   `SetKeyboardLayout(n)` and `SetValidKeyboardLayouts([...])` save them as a JS object in
   Steam's machine storage (`StoreObject`), not as a C++ enum check that we saw.
-  Unknown numbers may survive a restart; still to be tested.
+  User settings are saved automatically (MobX autorun on `Save`).
+  - TESTED 2026-12-27: layout 1000 survives a Steam restart, both as enabled and as current.
+    While the entry is missing from the list, Steam falls back to QWERTY.
 - **Typing**: each key press calls `SteamClient.Input.ControllerKeyboardSendText(text)`
   (Backspace/Enter/arrows are mapped to control chars first). Text is a plain string, so
   Thai characters should pass through.
@@ -96,3 +100,18 @@ change with every Steam build: find things by shape, never by name.
   bottom = emoji, space, arrows, Paste, layout switch. Same key counts as
   `src/layouts/thai-kedmanee.json` (13/13/11/10), so Kedmanee fits without moving keys.
 - Layout switcher cycles through `selectedLayouts` (or all, if empty) via `SetKeyboardLayout`.
+- **In-memory test 2026-12-27 (via the debugger)**: pushing our entry into the registry showed
+  "Thai (Kedmanee)" in the menu; it could be turned on, reached with the layout key, and typed
+  "ที่นี่ กั้น" correctly in Steam search.
+- Decky's `findModuleExport` does not find the registry (it is not exported); search
+  `DFLModules.moduleScopes` instead. This still worked after a Steam update changed the file hash.
+- **Key caps**: `{ key, label }` works inside a `[normal, shift]` pair, so lone vowels and tone
+  marks get a dotted circle on the cap while the typed text stays the bare mark.
+- **Shift is Steam's own cycle, in every layout**: off -> one-shot -> locked -> off. Holding L2 is
+  a momentary Shift. Caps only upper-cases, so it does nothing for Thai.
+  A Thai-only change is planned later on a separate `shift_fix` branch.
+
+## Status (2026-12-27)
+- Work happens on `dev`; `main` only has the scaffold and docs.
+- Plugin code written (`src/steamKeyboard.ts`, `src/index.tsx`); it builds, and its logic passed a
+  dry run on a copy of the device's real layout list. Not installed on the device yet.

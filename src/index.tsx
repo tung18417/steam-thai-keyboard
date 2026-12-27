@@ -1,33 +1,72 @@
-import { PanelSection, PanelSectionRow, staticClasses } from "@decky/ui";
+import { useState } from "react";
+import { ButtonItem, Field, PanelSection, PanelSectionRow, staticClasses } from "@decky/ui";
 import { definePlugin } from "@decky/api";
 import { FaKeyboard } from "react-icons/fa";
 
-import kedmanee from "./layouts/thai-kedmanee.json";
+import {
+  addThaiLayout,
+  AddResult,
+  clearThaiFromSettings,
+  isThaiEnabled,
+  removeThaiLayout,
+} from "./steamKeyboard";
 
-// Placeholder panel. The layout injection into Steam's keyboard
-// (see CLAUDE.md > Findings) is not implemented yet.
-function Content() {
+const PROBLEMS: Record<Exclude<AddResult, "added">, string> = {
+  "layouts-not-found": "Steam's keyboard layouts were not found. A Steam update may have moved them.",
+  "grid-changed": "Steam's keyboard grid has changed, so the Thai keys no longer fit.",
+};
+
+function Content({ result }: { result: AddResult }) {
+  const [enabled, setEnabled] = useState(isThaiEnabled);
+
+  if (result !== "added") {
+    return (
+      <PanelSection title="Not working">
+        <PanelSectionRow>
+          <div>{PROBLEMS[result]} Nothing in Steam was changed.</div>
+        </PanelSectionRow>
+      </PanelSection>
+    );
+  }
+
   return (
-    <PanelSection title="Thai Keyboard">
+    <PanelSection>
       <PanelSectionRow>
-        <div>Layout: {kedmanee.name}</div>
+        <Field
+          label="Thai (Kedmanee)"
+          description="Turn it on or off in Settings > Keyboard > Select Active Keyboard Layouts."
+        >
+          {enabled ? "On" : "Off"}
+        </Field>
       </PanelSectionRow>
       <PanelSectionRow>
-        <div>Status: not active yet (scaffold only)</div>
+        <ButtonItem
+          layout="below"
+          disabled={!enabled}
+          description="Use this before you uninstall the plugin. It turns Thai off in Steam's settings."
+          onClick={() => {
+            clearThaiFromSettings();
+            setEnabled(isThaiEnabled());
+          }}
+        >
+          Reset
+        </ButtonItem>
       </PanelSectionRow>
     </PanelSection>
   );
 }
 
 export default definePlugin(() => {
-  console.log("[thai-keyboard] loaded");
+  const result = addThaiLayout();
+  console.log(`[thai-keyboard] loaded: ${result}`);
 
   return {
     name: "Thai Keyboard",
     titleView: <div className={staticClasses.Title}>Thai Keyboard</div>,
-    content: <Content />,
+    content: <Content result={result} />,
     icon: <FaKeyboard />,
     onDismount() {
+      removeThaiLayout();
       console.log("[thai-keyboard] unloaded");
     },
   };
